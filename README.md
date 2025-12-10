@@ -9,5 +9,6 @@ my second repo for iot homework
 Тип файлу для логування подій - text
 
 Варіант: 12
+
 Тип файлу для читання/запису: text
 
