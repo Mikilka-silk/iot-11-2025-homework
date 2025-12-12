@@ -6,9 +6,12 @@ class CustomFileNotFoundError(OSError):
     """
     Exception, when file is not found
     """
-    def __init__(self, filepath):
+    def __init__(self, filepath, message=None):
         self.filepath = filepath
-        super().__init__(f"File not found: {filepath}")
+        base_msg = f"File not found: {filepath}"
+        if message:
+            base_msg += f" ({message})"
+        super().__init__(base_msg)
 
 class FileCorruptedError(OSError):
     """
@@ -41,10 +44,10 @@ def logged(target_exception=OSError):
             try:
                 result = func(*args, **kwargs)
                 log_file.write(f"{timestamp} - {func.__name__} - INFO - Method {func.__name__} is done successfully\n")
-                return result
             except target_exception as e:
                 log_file.write(f"{timestamp} - {func.__name__} - ERROR - error {type(e).__name__}: {str(e)}\n")
                 raise
+            return result
         return wrapper
     return decorator
 
@@ -91,10 +94,11 @@ class TextFileHandler:
             return content
         except PermissionError:
             raise FileCorruptedError(self.filepath, "No right to read the file")
-        except UnicodeDecodeError:
-            raise FileCorruptedError(self.filepath, "e")
+        except UnicodeDecodeError as e:
+            raise FileCorruptedError(self.filepath, str(e))
         except OSError as e:
             raise FileCorruptedError(self.filepath, str(e))
+
     
     
     @logged()
