@@ -4,30 +4,30 @@ from datetime import datetime
 
 class CustomFileNotFoundError(OSError):
     """
-    Виняток, коли файл не знайдено
+    Exception, when file is not found
     """
     def __init__(self, filepath):
         self.filepath = filepath
-        super().__init__(f"Файл не знайдено: {filepath}")
+        super().__init__(f"File not found: {filepath}")
 
 class FileCorruptedError(OSError):
     """
-    Виняток, коли файл пошкоджено
+    Exception, when file is corrupted
     """
     def __init__(self, filepath, reason=""):
         self.filepath = filepath
         self.reason = reason
-        message = f"Файл пошкоджено: {filepath}"
+        message = f"File corrupted: {filepath}"
         if reason:
             message += f" ({reason})"
         super().__init__(message)
 
 def logged(target_exception=OSError):
     """
-    Параметризований декоратор для логування операцій
+    Decorator for logging operations
     
     Args:
-        target_exception: Тип винятку для відстеження
+        target_exception: exception type for searching
     """
     def decorator(func):
         @wraps(func)
@@ -35,72 +35,64 @@ def logged(target_exception=OSError):
             timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             file_name = "operations.log"
             
+            with open(file_name, "a", encoding="utf-8") as log_file:
+                log_file.write(f"{timestamp} - {func.__name__} - INFO - Method started {func.__name__}\n")
+            
             try:
-                log_text = f"{timestamp} - {func.__name__} - INFO - Виконання методу {func.__name__}\n"
-                with open(file_name, "a", encoding="utf-8") as log_file:
-                    log_file.write(log_text)
-                
                 result = func(*args, **kwargs)
-                
-                log_text = f"{timestamp} - {func.__name__} - INFO - Метод {func.__name__} виконано успішно\n"
-                with open(file_name, "a", encoding="utf-8") as log_file:
-                    log_file.write(log_text)
-                
-                
+                log_file.write(f"{timestamp} - {func.__name__} - INFO - Method {func.__name__} is done successfully\n")
+                return result
             except target_exception as e:
-                log_text = f"{timestamp} - {func.__name__} - ERROR - Помилка {type(e).__name__}: {str(e)}\n"
-                with open(file_name, "a", encoding="utf-8") as log_file:
-                    log_file.write(log_text)
+                log_file.write(f"{timestamp} - {func.__name__} - ERROR - error {type(e).__name__}: {str(e)}\n")
                 raise
-        
-            return result
         return wrapper
     return decorator
 
+
 class TextFileHandler:
     """
-    Клас для роботи з текстовими файлами
+    Class to work with files
     """
     
     def __init__(self, filepath):
         """
-        Ініціалізація обробника файлу
+        Initilize file operator
         
         Args:
-            filepath: Шлях до файлу
+            filepath: Path to file
             
         Raises:
-            CustomFileNotFoundError: Якщо файл не існує
-            FileCorruptedError: Якщо це не файл
+            CustomFileNotFoundError: if file does not exist
+            FileCorruptedError: if not a file
         """
         self.filepath = filepath
 
         if not os.path.exists(filepath):
-            raise CustomFileNotFoundError(filepath)
+            raise CustomFileNotFoundError(filepath, "no path to this file")
         
         if not os.path.isfile(filepath):
-            raise FileCorruptedError(filepath, "Це не файл, а папка")
+            raise FileCorruptedError(filepath, "Found a folder, not a file")
     
     
     @logged()
     def read(self):
         """
-        Читання вмісту файлу
+        Reading file's content
         
         Returns:
-            str: Вміст файлу
+            str: File content
             
         Raises:
-            FileCorruptedError: Якщо файл неможливо прочитати
+            FileCorruptedError: if file can not be read
         """
         try:
             with open(self.filepath, 'r', encoding='utf-8') as file:
                 content = file.read()
             return content
         except PermissionError:
-            raise FileCorruptedError(self.filepath, "Немає прав на читання")
+            raise FileCorruptedError(self.filepath, "No right to read the file")
         except UnicodeDecodeError:
-            raise FileCorruptedError(self.filepath, "Помилка декодування тексту")
+            raise FileCorruptedError(self.filepath, "e")
         except OSError as e:
             raise FileCorruptedError(self.filepath, str(e))
     
@@ -108,19 +100,19 @@ class TextFileHandler:
     @logged()
     def write(self, content):
         """
-        Запис у файл (перезаписування)
+        Writing into a file (overwriting)
         
         Args:
-            content: Текст для запису
+            content: text to write
             
         Raises:
-            FileCorruptedError: Якщо запис неможливий
+            FileCorruptedError: if writing isnt possible
         """
         try:
             with open(self.filepath, 'w', encoding='utf-8') as file:
                 file.write(content)
         except PermissionError:
-            raise FileCorruptedError(self.filepath, "Немає прав на запис")
+            raise FileCorruptedError(self.filepath, "No rights to wirte")
         except OSError as e:
             raise FileCorruptedError(self.filepath, str(e))
     
@@ -128,89 +120,89 @@ class TextFileHandler:
     @logged()
     def append(self, content):
         """
-        Дописування у файл (зберігаючи попередній вміст)
+        Appending into a file (saving the previous content)
         
         Args:
-            content: Текст для дописування
+            content: text to append
             
         Raises:
-            FileCorruptedError: Якщо запис неможливий
+            FileCorruptedError: If appending is not possible
         """
         try:
             with open(self.filepath, 'a', encoding='utf-8') as file:
                 file.write(content)
         except PermissionError:
-            raise FileCorruptedError(self.filepath, "Немає прав на запис")
+            raise FileCorruptedError(self.filepath, "No rights to append")
         except OSError as e:
             raise FileCorruptedError(self.filepath, str(e))
 
 def main():
-    print("Демонстрація роботи класу TextFileHandler\n")
+    print("TextFileHandler class demonstration\n")
     
     if os.path.exists("operations.log"):
         os.remove("operations.log")
     
     test_file = "test_file.txt"
     with open(test_file, 'w', encoding='utf-8') as f:
-        f.write("Початковий вміст файлу.\n")
+        f.write("First file content.\n")
     
-    # Приклад 1: Успішна робота
-    print("1. Робота з існуючим файлом:")
+    # 1: Aprroved work with file
+    print("1. Work with alr exiting file:")
     try:
         handler = TextFileHandler(test_file)
         
-        print("   Читання файлу...")
+        print("   Reading file...")
         content = handler.read()
-        print(f"   Вміст: {content.strip()}")
+        print(f"   Content: {content.strip()}")
         
-        print("   Запис нового вмісту...")
-        handler.write("Новий текст у файлі.\n")
+        print("   Writing new content...")
+        handler.write("New content in file.\n")
         
-        print("   Дописування тексту...")
-        handler.append("Додатковий рядок.\n")
+        print("   Text appending...")
+        handler.append("new line.\n")
         
-        print("   Читання оновленого файлу...")
+        print("   Reading existing file...")
         content = handler.read()
-        print("   Оновлений вміст:")
+        print("   Updated content:")
         for line in content.split('\n'):
             if line:
                 print(f"     {line}")
         
     except Exception as e:
-        print(f"   Помилка: {e}")
+        print(f"   Error: {e}")
     
     
-    # Приклад 2: Файл не знайдено
-    print("\n2. Спроба відкрити неіснуючий файл:")
+    # 2: File is not found
+    print("\n2. Trying to open alr existing file:")
     try:
         handler = TextFileHandler("nonexistent_file.txt")
     except CustomFileNotFoundError as e:
-        print(f"   Перехоплено виняток: {e}")
+        print(f"   Got an exception: {e}")
     
     
-    # Приклад 3: Перегляд логів
-    print("\n3. Перегляд лог-файлу:")
+    # 3: Loggs review
+    print("\n3. Log-file review:")
     if os.path.exists("operations.log"):
-        print("   Вміст operations.log:")
+        print("  operations.log content:")
         print("   " + "-" * 50)
         with open("operations.log", 'r', encoding='utf-8') as log_file:
             for line in log_file:
                 print("   " + line.rstrip())
         print("   " + "-" * 50)
     else:
-        print("   Лог-файл не створено")
+        print("   Log-file was not created")
     
     
-    # Очищення тестових файлів
-    print("\n4. Очищення тестових файлів...")
+    # deleting existing files
+    print("\n4. Deleting existing files...")
     if os.path.exists(test_file):
         os.remove(test_file)
-        print("   test_file.txt видалено")
+        print("   test_file.txt deleted")
     if os.path.exists("operations.log"):
         os.remove("operations.log")
-        print("   operations.log видалено")
+        print("   operations.log deleted")
     
-    print("\nДемонстрацію завершена")
+    print("\nDemonstation is done")
 
 
 if __name__ == "__main__":
