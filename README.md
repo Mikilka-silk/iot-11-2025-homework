@@ -1,14 +1,15 @@
 # iot-11-2025-homework
 my second repo for iot homework 
 
-Лабораторна робота 6
-Розробити клас для роботи з файлом. Клас повинен містити базові методи такі як:  читання та запис у файлу, а також можливість дописувати у файл (залишаючи попередній вміст файлу). Шлях та назву файлу потрібно передавати через конструктор класу. Під час створення інстансу класу, необхідно перевіряти чи файл існує. Якщо такого файлу не має - генерувати відповідний виняток (exception). Під час читання чи запису у файл, якщо файл пошкоджено, або запис неможливий - генерувати відповідний виняток. У якості винятків потрібно створити свої власні винятки. Додатково розробити декоратор для логування операцій запису, читання та створення файлу. Параметризований декоратор logged, що приймає як аргументи ексепшн (виняток) та режим. Режим може бути "console" або "file". При виникненні ексепшну в декорованому методі, він логується за допомогою модуля logging. В режимі консолі логування відбувається в консоль, а в режимі файлу логування записується в файл.
-Користувацькі виняткові ситуації (ексепшени) для чіткого розмежування проблем, пов'язаних із файлами:
-Файл не знайдено (FileNotFound).
-Файл пошкоджено (проблеми з доступом або читанням самого файлу) (FileCorrupted).
-Тип файлу для логування подій - text
+Laboratory work №6
+Develop a class to work with a file. Class must contain basic methods, such as:  reading and writing into a file, also the ability to write up into the file (without removing previous file text). Path and name of a file is need to be transfered via class constructor. When creating an instance of a class, you need to check if the file exists.If there is no such file - generate an appropriate exception. When reading or writing to a file, if the file is corrupted or writing is impossible - generate an appropriate exception. As exceptions, you need to create your own exceptions. Additionally, develop a decorator for logging write, read, and file creation operations. Parameterized decorator logged, which accepts an exception and a mode as arguments. The mode can be "console" or "file". When an exception occurs in the decorated method, it is logged using the logging module. In console mode, logging occurs to the console, and in file mode, logging is written to a file.
+Custom exceptions to clearly distinguish file-related problems:
+File Not Found (FileNotFound).
+File Corrupted (problems with accessing or reading the file itself) (FileCorrupted).
 
-Варіант: 12
+File type for event logging - tex
 
-Тип файлу для читання/запису: text
+Variant: 12
+
+Read/write file type: text
 
